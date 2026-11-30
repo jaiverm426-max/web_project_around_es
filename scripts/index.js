@@ -28,13 +28,29 @@ const initialCards = [
 const profileTitle = document.querySelector(".profile__title");
 const profileDescription = document.querySelector(".profile__description");
 const editButton = document.querySelector(".profile__edit-button");
+const addButton = document.querySelector(".profile__add-button");
+
+const cardsList = document.querySelector(".cards__list");
+const cardTemplate = document.querySelector("#card-template");
 
 const editpopup = document.querySelector("#edit-popup");
-const closeButton = editpopup.querySelector(".popup__close");
+const editCloseButton = editpopup.querySelector(".popup__close");
+const editFormElement = editpopup.querySelector("#edit-profile-form");
+const nameInput = editFormElement.querySelector(".popup__input_type_name");
+const descripInput = editFormElement.querySelector(
+  ".popup__input_type_description",
+);
 
-const formElement = editpopup.querySelector("#edit-profile-form");
-const nameInput = editpopup.querySelector(".popup__input_type_name");
-const descripInput = editpopup.querySelector(".popup__input_type_description");
+const newCardPopup = document.querySelector("#new-card-popup");
+const newCardCloseButton = newCardPopup.querySelector(".popup__close");
+const newCardForm = newCardPopup.querySelector("#new-card-form");
+const cardNameInput = newCardForm.querySelector(".popup__input_type_card-name");
+const cardLinkInput = newCardForm.querySelector(".popup__input_type_url");
+
+const imagePopup = document.querySelector("#image-popup");
+const imagePopupImage = imagePopup.querySelector(".popup__image");
+const imagePopupCaption = imagePopup.querySelector(".popup__caption");
+const imagePopupCloseButton = imagePopup.querySelector(".popup__close");
 
 function openModal(modal) {
   modal.classList.add("popup_is-opened");
@@ -63,10 +79,83 @@ function handleProfileFormSubmit(evt) {
   closeModal(editpopup);
 }
 
+function handleLikeClick(evt) {
+  evt.target.classList.toggle("card__like-button_is-active");
+}
+
+function handleDeleteClick(evt) {
+  evt.target.closest(".card").remove();
+}
+
+function handleImageClick(name, link) {
+  imagePopupImage.src = link;
+  imagePopupImage.alt = name;
+  imagePopupCaption.textContent = name;
+
+  openModal(imagePopup);
+}
+
+function getCardElement(
+  name = "Sin titulo",
+  link = "./images/placeholder.jpg",
+) {
+  const cardElement = cardTemplate.content
+    .querySelector(".card")
+    .cloneNode(true);
+  const cardTitle = cardElement.querySelector(".card__title");
+  const cardImage = cardElement.querySelector(".card__image");
+  const likeButton = cardElement.querySelector(".card__like-button");
+  const deleteButton = cardElement.querySelector(".card__delete-button");
+
+  cardTitle.textContent = name;
+  cardImage.src = link;
+  cardImage.alt = name;
+
+  likeButton.addEventListener("click", handleLikeClick);
+  deleteButton.addEventListener("click", handleDeleteClick);
+  cardImage.addEventListener("click", function () {
+    handleImageClick(name, link);
+  });
+
+  return cardElement;
+}
+
+function renderCard(name, link, container) {
+  const cardElement = getCardElement(name, link);
+  container.prepend(cardElement);
+}
+
+function handleCardFormSubmit(evt) {
+  evt.preventDefault();
+
+  renderCard(cardNameInput.value, cardLinkInput.value, cardsList);
+
+  closeModal(newCardPopup);
+  evt.target.reset();
+}
+
 editButton.addEventListener("click", handleOpenEditModal);
 
-closeButton.addEventListener("click", function () {
+editCloseButton.addEventListener("click", function () {
   closeModal(editpopup);
 });
 
-formElement.addEventListener("submit", handleProfileFormSubmit);
+editFormElement.addEventListener("submit", handleProfileFormSubmit);
+
+addButton.addEventListener("click", function () {
+  openModal(newCardPopup);
+});
+
+newCardCloseButton.addEventListener("click", function () {
+  closeModal(newCardPopup);
+});
+
+newCardForm.addEventListener("submit", handleCardFormSubmit);
+
+imagePopupCloseButton.addEventListener("click", function () {
+  closeModal(imagePopup);
+});
+
+initialCards.forEach(function (card) {
+  renderCard(card.name, card.link, cardsList);
+});
